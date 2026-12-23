@@ -1,0 +1,159 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcounter{tablacnt}
+\newcommand{\tablacaption}[1]{\stepcounter{tablacnt}\par\medskip\noindent\textbf{Tabla \thetablacnt:} #1\par\medskip}
+
+\begin{document}
+
+\begin{center}
+{\LARGE \textbf{Cota pitagórica unificada $p^e < M$ y refinamiento óptimo $p^e + 4 \le M$ en la rama $c = 2$}}\\[0.35em]
+{\large Teorema \#615 del Índice Maestro de MILO (\path{cota_F4G_lt_QW_c2})}\\[0.55em]
+{\normalsize Guillermo Antonio Rojas Avilés}\\
+{\small MILO, Honda, Tolima, Colombia \;|\; \url{https://cuadradosmagicos3x3.com/}}\\
+{\small 23 de diciembre de 2026}
+\end{center}
+
+\begin{abstract}
+En la Sección~8.13 del programa $N_3$ de MILO sobre el cuadrado mágico $3 \times 3$ de nueve cuadrados perfectos positivos ($9/9$), el Teorema~\#615 (\path{cota_F4G_lt_QW_c2}) establece una cota aritmética unificada válida tanto en el régimen $q$ no central como en $q$ central de la rama $c = 2$: si una potencia de primo impar $p^e$ coprima con $M$ divide a $D_q^2 = M^2 - C_q^2$ en una terna pitagórica $C_q^2 + D_q^2 = M^2$ con $M, C_q$ impares y $D_q > 0$, entonces $p^e < M$ (produciendo $F^4 G < Q W$ con $M = (Q/G) W$, y $F^4 < W$ en $q$ central). El presente artículo demuestra y certifica formalmente en Lean~4.36.0 + Mathlib cinco motores estructurales sobre este teorema: el puente multiplicativo a $c = 2$, la paridad fina $4 \mid D_q$, un refinamiento óptimo $p^e + 4 \le M$ para todo $e \ge 1$, la familia infinita extremal $M = p^{2r} + 4$ que alcanza exactamente dicha cota, y tres contraejemplos que prueban la necesidad de las hipótesis $p \neq 2$, $\gcd(p, M) = 1$ y $C_q$ impar.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrado mágico de cuadrados $3 \times 3$, nivel $N_3$, rama $c = 2$, ternas pitagóricas, cota óptima $p^e + 4 \le M$, verificación formal en Lean~4.
+
+\section{Introducción y alcance del resultado}
+
+El problema abierto del cuadrado mágico $3 \times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, nueve entradas distintas y primitivas con las ocho sumas mágicas iguales a $3 E^2$) es un problema clásico de la teoría de números diofántica~\cite{bremner1999,cain2019,romeyamagishi2021,auelsinger2024}. En el proyecto MILO, tras el cierre formal de Nivel~1 ($N_1$) y Nivel~2 ($N_2$), el análisis de Nivel~3 ($N_3$) descompone las configuraciones según la multiplicidad central $c \in \{0, 1, 2\}$.
+
+En la Sección~8.13 (\path{FORMAL_N3/AuditoriaSeccion8_13.lean}, líneas 108--184), el Teorema~\#615 unifica las cotas superiores de $F^4$ frente a $Q W / G$ y frente a $W$ en $c = 2$:
+
+\begin{quote}
+\textbf{Teorema \#615 (\path{CuadradosMagicos3x3.Nivel3.cota_F4G_lt_QW_c2}).} \emph{Sean $p, e, M, C_q, D_q \in \mathbb{N}$ tales que $p$ es primo, $p \neq 2$, $M \equiv C_q \equiv 1 \pmod 2$, $\gcd(p, M) = 1$, $D_q > 0$, $C_q^2 + D_q^2 = M^2$ y $p^e \mid D_q^2$. Entonces $p^e < M$.}
+\end{quote}
+
+\medskip
+\noindent\textbf{Delimitación honesta del alcance.} Este trabajo certifica incondicionalmente el Teorema~\#615, el puente $F^4 G < Q W$ en $c = 2$, la mejora óptima $p^e + 4 \le M$ para $e \ge 1$, la familia infinita extremal $M = p^{2r} + 4$ y la necesidad de las hipótesis. No cierra por sí solo la totalidad de $c = 2$, ni el nivel global $N_3$, ni resuelve el problema $9/9$ estrictamente positivo para $\omega(E) \ge 4$.
+
+\section{Demostración del Teorema \#615 y mecanismo de concentración}
+
+A partir de $C_q^2 + D_q^2 = M^2$ con $D_q > 0$, se tiene $C_q^2 < M^2$, luego $C_q < M$ y
+\[
+  (M - C_q)(M + C_q) = M^2 - C_q^2 = D_q^2.
+\]
+Como $p^e \mid D_q^2 = (M - C_q)(M + C_q)$, supóngase que $p$ dividiera simultáneamente a $M - C_q$ y a $M + C_q$. Entonces $p$ dividiría a su suma $(M - C_q) + (M + C_q) = 2 M$. Al ser $p$ primo impar ($\gcd(p, 2) = 1$), se seguiría $p \mid M$, contradiciendo $\gcd(p, M) = 1$. Por tanto, $p^e$ debe concentrarse por entero en uno solo de los dos factores:
+\[
+  p^e \mid (M - C_q) \qquad \text{o bien} \qquad p^e \mid (M + C_q).
+\]
+Por otra parte, al ser $M$ y $C_q$ ambos impares, tanto $M - C_q > 0$ como $M + C_q > 0$ son pares. Dado que $\gcd(p^e, 2) = 1$, en la primera rama se obtiene $2 p^e \mid (M - C_q)$, luego $2 p^e \le M - C_q < M$; en la segunda rama se obtiene $2 p^e \mid (M + C_q)$, luego $2 p^e \le M + C_q < 2 M$. En ambos casos se concluye $p^e < M$.
+
+\section{Motores estructurales y refinamiento óptimo $p^e + 4 \le M$}
+
+El módulo \path{Teorema615CotaF4GQWVerificado.lean} certifica cinco motores que extienden el Teorema~\#615 hasta su frontera aritmética exacta:
+
+\begin{enumerate}
+  \item \textbf{Motor 1 — Puente multiplicativo en $c = 2$ (\path{puente_multiplicativo_c2_615}):} Si $G > 0$, $Q = G Q_0$, $M = Q_0 W$ y $F^4 < M$, entonces $F^4 G < M G = Q W$; en particular, cuando $q$ es central ($Q_0 = 1$, $M = W$), se recupera directamente $F^4 < W$.
+  \item \textbf{Motor 2 — Paridad fina (\path{paridad_fina_terna_615}):} Como $M^2 \equiv C_q^2 \equiv 1 \pmod 8$, resulta $D_q^2 \equiv 0 \pmod 8$, lo que obliga a $4 \mid D_q$. Además, de $(M - C_q) + (M + C_q) = 2 M \equiv 2 \pmod 4$ se deduce que uno de $M \pm C_q$ es múltiplo de $4$ y el otro es congruente con $2 \pmod 4$.
+  \item \textbf{Motor 3 — Refinamiento óptimo $p^e + 4 \le M$ (\path{refinamiento_optimo_mas4_615}):} Cuando $e \ge 1$, tanto $p^e \ge 3$ como $M$ son impares, de modo que $p^e < M$ implica $M \ge p^e + 2$. Si ocurriera la igualdad $M = p^e + 2$, entonces $M - C_q < M < 2 p^e$ descartaría $2 p^e \mid (M - C_q)$, forzando $2 p^e \mid (M + C_q)$. Como $M + C_q < 2 M = 2 p^e + 4 < 4 p^e$, la única posibilidad sería $M + C_q = 2 p^e$, de donde $M - C_q = 4$ y $D_q^2 = 8 p^e$. Sin embargo, $4 \mid D_q$ implica $16 \mid D_q^2 = 8 p^e$, luego $2 \mid p^e$, absurdo. Por tanto, $p^e + 4 \le M$.
+  \item \textbf{Motor 4 — Familia infinita extremal (\path{familia_extremal_optima_615}):} La cota $p^e + 4 \le M$ es \emph{exactamente óptima}: para todo primo impar $p$ y todo $r \ge 1$ ($e = 2r$), la terna
+  \[
+    C_q = p^{2r} - 4, \qquad D_q = 4 p^r, \qquad M = p^{2r} + 4
+  \]
+  satisface todas las hipótesis del Teorema~\#615 y realiza la igualdad exacta $M - p^{2r} = 4$ (por ejemplo, $(5, 12, 13)$ para $p = 3, r = 1$; $(21, 20, 29)$ para $p = 5, r = 1$; y $(621, 100, 629)$ para $F^4 = 5^4 = 625$).
+  \item \textbf{Motor 5 — Necesidad de hipótesis (\path{necesidad_hipotesis_615}):} La Tabla~1 exhibe tres contraejemplos explícitos que demuestran que ninguna de las hipótesis $p \neq 2$, $\gcd(p, M) = 1$ o $C_q$ impar puede suprimirse.
+\end{enumerate}
+
+\begin{center}
+{\small
+\begin{tabular}{|l|r|r|r|r|r|l|}
+\hline
+\textbf{Hipótesis omitida} & \textbf{$p^e$} & \textbf{$C_q$} & \textbf{$D_q$} & \textbf{$M$} & \textbf{Comprobación} & \textbf{Fallo de $p^e < M$} \\
+\hline
+$p \neq 2$ & $2^6 = 64$ & $15$ & $8$ & $17$ & $15^2 + 8^2 = 17^2$, $64 \mid 64$ & $64 \not< 17$ \\
+$\gcd(p, M) = 1$ & $5^2 = 25$ & $15$ & $20$ & $25$ & $15^2 + 20^2 = 25^2$, $25 \mid 400$ & $25 \not< 25$ \\
+$C_q$ impar & $3^2 = 9$ & $4$ & $3$ & $5$ & $4^2 + 3^2 = 5^2$, $9 \mid 9$ & $9 \not< 5$ \\
+\hline
+\end{tabular}
+}
+\tablacaption{Contraejemplos certificados de necesidad de hipótesis en el Motor~5.}
+\end{center}
+
+\section{Aplicación en la Sección 8.13 y familia extremal}
+
+En la arquitectura de la Sección~8.13 (\path{FORMAL_N3/AuditoriaSeccion8_13.lean}), la cota unificada $p^e < M$ del Teorema~\#615 actúa en dos regímenes complementarios de la rama $c = 2$ con $F^4 = p^e$:
+\begin{itemize}
+  \item \textbf{Régimen $q$ no central ($Q = G Q_0$, $M = Q_0 W$):} el Motor~1 multiplica $F^4 < M$ por $G > 0$ para producir $F^4 G < Q W$, que restringe simultáneamente el tamaño del factor $F$ respecto del producto $Q W$ y bloquea los solapamientos de tamaño en los bloques de $c = 2$.
+  \item \textbf{Régimen $q$ central ($Q_0 = 1$, $M = W$):} se obtiene directamente $F^4 < W$. Al acoplar esta desigualdad con la cota superior $w_0 g_z^4 W < 167\,042 F^8$ de la Sección~8.13 (\path{cota_w0gz4_por_F4_c2}), la positividad de $w_0, g_z, F$ fuerza $w_0 g_z^4 F^4 < w_0 g_z^4 W < 167\,042 F^8$, de donde $w_0 g_z^4 < 167\,042 F^4$, reduciendo drásticamente el grado efectivo en $F$.
+\end{itemize}
+
+Asimismo, la Tabla~2 muestra cinco realizaciones concretas de la familia infinita extremal del Motor~4, confirmando que el salto óptimo $M - p^{2r} = 4$ se alcanza para todo primo impar $p$ y todo $r \ge 1$ (incluyendo el caso $F^4 = 5^4 = 625$ con $M = 629$).
+
+\begin{center}
+{\small
+\begin{tabular}{|r|r|r|r|r|r|r|}
+\hline
+\textbf{$p$} & \textbf{$r$} & \textbf{$p^{2r}$} & \textbf{$C_q = p^{2r}-4$} & \textbf{$D_q = 4 p^r$} & \textbf{$M = p^{2r}+4$} & \textbf{$M - p^{2r}$} \\
+\hline
+$3$ & $1$ & $9$ & $5$ & $12$ & $13$ & $4$ \\
+$5$ & $1$ & $25$ & $21$ & $20$ & $29$ & $4$ \\
+$5$ & $2$ & $625$ & $621$ & $100$ & $629$ & $4$ \\
+$7$ & $1$ & $49$ & $45$ & $28$ & $53$ & $4$ \\
+$13$ & $2$ & $28\,561$ & $28\,557$ & $676$ & $28\,565$ & $4$ \\
+\hline
+\end{tabular}
+}
+\tablacaption{Testigos concretos de la familia extremal $M = p^{2r} + 4$ (Motor~4).}
+\end{center}
+
+\section{Verificación formal en Lean 4.36.0 + Mathlib}
+
+El paquete se compiló en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}) en Lean~4.36.0 + Mathlib y se verificó independientemente en SymPy~1.14.0:
+\begin{itemize}
+  \item Extracto puro: \path{Teorema615CotaF4GQW.lean} (\path{EXIT_CODE_1 = 0}).
+  \item Objetivo Lake: \path{Teorema615CotaF4GQWVerificado.lean} (cinco motores y Teorema Maestro, \path{EXIT_CODE_2 = 0}).
+  \item Comprobación simbólica: \path{PRUEBAS/verificar_teorema_615_sympy.py} (salida \path{ALL_OK}).
+\end{itemize}
+Todas las declaraciones compilaron con \path{0} errores, \path{0} advertencias, \path{0 sorry}, \path{0 sorryAx}, sin \path{native_decide} y \path{LEAN_ACTIVOS: 0}. La Tabla~3 resume el inventario certificado.
+
+\begin{center}
+{\small
+\begin{tabular}{|p{5.2cm}|p{4.9cm}|p{4.1cm}|}
+\hline
+\textbf{Declaración Lean 4} & \textbf{Contenido matemático} & \textbf{Axiomas (\path{#print axioms})} \\
+\hline
+\path{cota_F4G_lt_QW_c2} & Teorema \#615 oficial: $p^e < M$ & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{puente_multiplicativo_c2_615} & Motor 1: $F^4 G < Q W$ y $F^4 < W$ & \path{propext}, \path{Quot.sound} \\
+\path{paridad_fina_terna_615} & Motor 2: $4 \mid D_q$ y paridad $\bmod 4$ & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{refinamiento_optimo_mas4_615} & Motor 3: cota óptima $p^e + 4 \le M$ & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{familia_extremal_optima_615} & Motor 4: familia infinita $M = p^{2r} + 4$ & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{necesidad_hipotesis_615} & Motor 5: contraejemplos de necesidad & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{teorema_615_maestro} & Teorema Maestro unificado del paquete & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\end{tabular}
+}
+\tablacaption{Correspondencia formal y axiomas certificados en Lean~4.36.0 + Mathlib.}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{bremner1999} A.~Bremner, \emph{On squares of squares}, Acta Arithmetica \textbf{88} (1999), 289--297.
+\bibitem{cain2019} J.~Cain, \emph{On magic squares of squares}, manuscrito de referencia sobre el problema $3 \times 3$ (2019).
+\bibitem{romeyamagishi2021} N.~Rome y S.~Yamagishi, \emph{On the existence of magic squares of squares}, arXiv:2109.14633 (2021).
+\bibitem{auelsinger2024} A.~Auel y B.~Singer, \emph{Magic squares of squares and rational points on surfaces}, comunicación sobre geometría diofántica de cuadrados mágicos (2024).
+\bibitem{milo615} G.~A.~Rojas Avilés, \emph{Fuente formal en MILO:} \path{FORMAL_N3/AuditoriaSeccion8_13.lean}, líneas 108--184, Teorema~\#615 (\path{cota_F4G_lt_QW_c2}).
+\bibitem{demo615} G.~A.~Rojas Avilés, \emph{Demostración Completa del Teorema \#615 de MILO}, documento adjunto \path{Demostracion_Completa_Teorema_615.pdf} (2026).
+\end{thebibliography}
+
+\end{document}

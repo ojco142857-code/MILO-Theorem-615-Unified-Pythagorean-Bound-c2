@@ -1,0 +1,17 @@
+﻿Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+=== VERIFICACION LEAN 4.36.0 + MATHLIB (SERIE, LEAN_NUM_THREADS=1, -j 1) ===
+FECHA_LOCAL_HONDA: 2026-12-23 16:55:29
+PAQUETE: 96_Teorema_615_Cota_F4G_QW (Teorema #615 - cota_F4G_lt_QW_c2)
+--- Archivo 1: Teorema615CotaF4GQW.lean ---
+'CuadradosMagicos3x3.Nivel3.cota_F4G_lt_QW_c2' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT_CODE_1: 0
+--- Archivo 2: Teorema615CotaF4GQWVerificado.lean ---
+'CuadradosMagicos3x3.Nivel3.cota_F4G_lt_QW_c2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Teorema615Verificado.puente_multiplicativo_c2_615' depends on axioms: [propext, Quot.sound]
+'MILO.Teorema615Verificado.paridad_fina_terna_615' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Teorema615Verificado.refinamiento_optimo_mas4_615' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Teorema615Verificado.familia_extremal_optima_615' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Teorema615Verificado.necesidad_hipotesis_615' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Teorema615Verificado.teorema_615_maestro' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT_CODE_2: 0
+LEAN_ACTIVOS: 0

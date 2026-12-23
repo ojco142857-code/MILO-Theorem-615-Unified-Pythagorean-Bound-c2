@@ -1,0 +1,67 @@
+================================================================================
+VERIFICACION FINAL EN LEAN 4.36.0 + MATHLIB Y SYMPY 1.14.0
+Teorema #615 de MILO (cota_F4G_lt_QW_c2)
+================================================================================
+
+Fecha local (Honda, Tolima, Colombia): 2026-12-23
+Paquete: 96_Teorema_615_Cota_F4G_QW
+Fuente oficial en MILO: FORMAL_N3/AuditoriaSeccion8_13.lean (lineas 108-184)
+Seccion: 8.13 (Cota unificada en c = 2 para q no central y q central)
+Entorno: Lean 4.36.0 (v4.36.0) + Mathlib, compilacion en serie
+Configuracion de recursos: LEAN_NUM_THREADS=1, -j 1, LEAN_ACTIVOS: 0
+
+--------------------------------------------------------------------------------
+1. COMPILACION FORMAL EN LEAN 4.36.0 + MATHLIB
+--------------------------------------------------------------------------------
+Archivo 1 (extracto puro): Teorema615CotaF4GQW.lean
+  EXIT_CODE_1: 0
+  Axiomas (#print axioms):
+    - CuadradosMagicos3x3.Nivel3.cota_F4G_lt_QW_c2:
+      [propext, Classical.choice, Quot.sound]
+
+Archivo 2 (objetivo Lake verificado): Teorema615CotaF4GQWVerificado.lean
+  EXIT_CODE_2: 0
+  Axiomas (#print axioms):
+    - CuadradosMagicos3x3.Nivel3.cota_F4G_lt_QW_c2:
+      [propext, Classical.choice, Quot.sound]
+    - MILO.Teorema615Verificado.puente_multiplicativo_c2_615:
+      [propext, Quot.sound]
+    - MILO.Teorema615Verificado.paridad_fina_terna_615:
+      [propext, Classical.choice, Quot.sound]
+    - MILO.Teorema615Verificado.refinamiento_optimo_mas4_615:
+      [propext, Classical.choice, Quot.sound]
+    - MILO.Teorema615Verificado.familia_extremal_optima_615:
+      [propext, Classical.choice, Quot.sound]
+    - MILO.Teorema615Verificado.necesidad_hipotesis_615:
+      [propext, Classical.choice, Quot.sound]
+    - MILO.Teorema615Verificado.teorema_615_maestro:
+      [propext, Classical.choice, Quot.sound]
+
+Auditoria de limpieza formal:
+  - Errores de compilacion: 0
+  - Advertencias: 0
+  - sorry: 0
+  - sorryAx: 0
+  - native_decide: 0
+  - Axiomas no estandar: 0
+  - Procesos Lean activos al finalizar: LEAN_ACTIVOS: 0
+
+--------------------------------------------------------------------------------
+2. VERIFICACION SIMBOLICA INDEPENDIENTE EN SYMPY 1.14.0
+--------------------------------------------------------------------------------
+Script: PRUEBAS/verificar_teorema_615_sympy.py
+Resultado: ALL_OK
+Comprobaciones verificadas en aritmetica exacta:
+  - Identidad simbolica de la familia extremal (p^(2r)-4)^2 + (4 p^r)^2 = (p^(2r)+4)^2.
+  - Verificacion en testigos (3,1), (5,1), (5,2), (7,1), (13,2) con M - p^(2r) = 4.
+  - Contraejemplos de necesidad: (15,8,17) con 2^6 >= 17, (15,20,25) con 5^2 >= 25
+    y (4,3,5) con 3^2 >= 5.
+
+--------------------------------------------------------------------------------
+3. ALCANCE HONESTO
+--------------------------------------------------------------------------------
+Certifica incondicionalmente el Teorema #615 (cota_F4G_lt_QW_c2), el refinamiento
+optimo p^e + 4 <= M, la familia infinita extremal M = p^(2r) + 4 y la necesidad
+de hipotesis. No cierra globalmente c = 2, Nivel 3 (N3) ni el problema 9/9
+estrictamente positivo para omega(E) >= 4.
+================================================================================
